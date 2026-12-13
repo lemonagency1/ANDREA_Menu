@@ -7,9 +7,9 @@
 
   var T = {
     ar: { title: "مطعم وكافيه أندريا", book: "للحجز والاستفسار", addr: "مكة، حي الشوقية", tagline: "مطعم وكافيه · المنيو", featured: "أطباق أندريا المميزة", vat: "جميع الأسعار بالريال السعودي وشاملة ضريبة القيمة المضافة",
-          cur: "ر.س", offers: "العروض", special: "عرض خاص", includes: "العرض يشمل", notes: "ملاحظات", off: "خصم", save: "وفّر", until: "حتى", price: "السعر", items: "صنف", search: "ابحث عن طبق أو مشروب…", none: "لا توجد نتائج", other: "EN", nav: "الأقسام" },
+          cur: "ر.س", offers: "العروض", special: "عرض خاص", includes: "العرض يشمل", notes: "ملاحظات", off: "خصم", save: "وفّر", was: "بدلًا من", until: "حتى", price: "السعر", items: "صنف", search: "ابحث عن طبق أو مشروب…", none: "لا توجد نتائج", other: "EN", nav: "الأقسام" },
     en: { title: "Andrea Restaurant & Cafe", book: "Reservations", addr: "Makkah, Al Shawqiyah", tagline: "Restaurant & Cafe · Menu", featured: "Andrea Signatures", vat: "All prices are in Saudi Riyal and include VAT",
-          cur: "SAR", offers: "Offers", special: "Special offer", includes: "What you get", notes: "Notes", off: "Save", save: "You save", until: "Until", price: "Price", items: "items", search: "Search dishes or drinks…", none: "No results", other: "ع", nav: "Categories" }
+          cur: "SAR", offers: "Offers", special: "Special offer", includes: "What you get", notes: "Notes", off: "Save", save: "You save", was: "instead of", until: "Until", price: "Price", items: "items", search: "Search dishes or drinks…", none: "No results", other: "ع", nav: "Categories" }
   };
 
   var lang = "ar";
@@ -43,9 +43,9 @@
   var altName = function (o) { return lang === "ar" ? (o.en || "") : o.ar; };
   var desc = function (it) { return lang === "ar" ? it.dar : (it.den || it.dar); };
   var priceHTML = function (it, photo) {
-    var d = LIVE.discount(it);
-    return '<span class="price' + (photo ? " on-photo" : "") + (d ? " sale" : "") + '">' + (d ? "<s>" + esc(it.p) + "</s>" : "") +
-      "<b>" + esc(d || it.p) + "</b><small>" + T[lang].cur + "</small></span>";
+    var s = LIVE.sale(it);
+    return '<span class="price' + (photo ? " on-photo" : "") + (s ? " sale" : "") + '">' + (s ? "<s>" + esc(s.was) + "</s>" : "") +
+      "<b>" + esc(s ? s.now : it.p) + "</b><small>" + T[lang].cur + "</small></span>";
   };
   /* Photos: it.img === true → file shipped with the site;
      a string → key of a photo uploaded from the dashboard. */
@@ -78,9 +78,9 @@
   }
   // line under the price: the note typed in the dashboard, else the end date, else the saving
   function offerNote(o) {
-    var t = T[lang], now = LIVE.discount(o), src = now ? o.offer : o;
+    var t = T[lang], s = LIVE.sale(o), src = LIVE.discount(o) ? o.offer : o;
     return (lang === "en" && src.noteEn) || (lang === "ar" && src.note) || (src.until ? t.until + " " + dayText(src.until) : "") ||
-      src.note || (now ? t.save + " " + Math.round((o.p - now) * 100) / 100 + " " + t.cur : "");
+      src.note || (s ? t.save + " " + Math.round((s.was - s.now) * 100) / 100 + " " + t.cur : "");
   }
   // what an offer includes: one entry per line
   function contents(o) {
@@ -97,14 +97,14 @@
   }
   /* one card shape for every offer: dashboard banners and discounted dishes alike */
   function offerCard(o, key) {
-    var t = T[lang], now = LIVE.discount(o), note = offerNote(o);
+    var t = T[lang], s = LIVE.sale(o), note = offerNote(o);
     var d = desc(o) || contents(o).join(" + ");
     return '<button class="offer" data-id="' + esc(key) + '"><span class="offer-pic">' +
       (o.img ? '<img ' + srcAttr(o, "l") + ' alt="" width="600" height="450" loading="lazy" decoding="async">' : '<img class="offer-logo" src="assets/img/logo.webp" alt="">') +
-      '<span class="offer-badge">' + (now ? t.off + " " + Math.round((1 - now / o.p) * 100) + "%" : t.special) + "</span></span>" +
+      '<span class="offer-badge">' + (s ? t.off + " " + Math.max(1, Math.round((1 - s.now / s.was) * 100)) + "%" : t.special) + "</span></span>" +
       '<span class="offer-body"><span class="offer-text"><span class="offer-name">' + esc(name(o)) + "</span>" +
       (d ? '<span class="offer-desc">' + esc(d) + "</span>" : "") + "</span>" +
-      (o.p || note ? '<span class="offer-foot">' + (o.p ? '<span class="offer-price"><b>' + esc(now || o.p) + "</b><small>" + t.cur + "</small>" + (now ? "<s>" + esc(o.p) + "</s>" : "") + "</span>" : "") +
+      (o.p || note ? '<span class="offer-foot">' + (o.p ? '<span class="offer-price"><b>' + esc(s ? s.now : o.p) + "</b><small>" + t.cur + "</small>" + (s ? '<span class="offer-was">' + t.was + " <s>" + esc(s.was) + "</s></span>" : "") + "</span>" : "") +
       (note ? '<span class="offer-note">' + esc(note) + "</span>" : "") + "</span>" : "") + "</span></button>";
   }
 

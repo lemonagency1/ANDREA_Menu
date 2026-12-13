@@ -35,10 +35,16 @@
     var o = it.offer;
     return o && o.p > 0 && o.p < it.p && !expired(o.until) ? o.p : null;
   }
+  /* {now, was} when a "now X instead of Y" price applies, else null:
+     a discounted dish, or an offer saved with its price before the offer */
+  function sale(o) {
+    var d = discount(o);
+    return d ? { now: d, was: o.p } : o.was > o.p ? { now: o.p, was: o.was } : null;
+  }
 
   window.LIVE = {
     get demo() { return !!ls(DEMO_MENU); },
-    get: get, img: img, imgPath: imgPath, valid: valid, expired: expired, discount: discount,
+    get: get, img: img, imgPath: imgPath, valid: valid, expired: expired, discount: discount, sale: sale,
     FILE: FILE, DEMO_MENU: DEMO_MENU, DEMO_IMG: DEMO_IMG
   };
 })();

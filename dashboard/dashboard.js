@@ -320,7 +320,7 @@
       return '<div class="row' + (o.off || ended ? " off" : "") + '" data-offer="' + esc(o.id) + '">' + photoTag(o, "thumb") +
         '<button class="row-main" data-act="edit" aria-label="تعديل ' + esc(o.ar) + '"><span class="row-name">' + esc(o.ar) + "</span>" +
         (ended ? '<span class="tag bad">انتهى في ' + dateText(o.until) + "</span>" : o.until ? '<span class="tag gold">حتى ' + dateText(o.until) + "</span>" : '<span class="tag gold">بدون تاريخ انتهاء</span>') +
-        (o.off ? '<span class="tag bad">متوقف</span>' : "") + "</button>" + (o.p ? '<span class="price">' + priceIn(o.p) + "</span>" : "") +
+        (o.off ? '<span class="tag bad">متوقف</span>' : "") + "</button>" + (o.p ? '<span class="price">' + (L.sale(o) ? "<s>" + esc(o.was) + "</s>" : "") + priceIn(o.p) + "</span>" : "") +
         '<label class="switch"><input type="checkbox" data-act="toggle" aria-label="تشغيل ' + esc(o.ar) + '"' + (o.off ? "" : " checked") + "><i></i></label></div>";
     }).join("") : '<p class="empty">لا توجد عروض الآن. اضغط «إضافة عرض» لإنشاء أول عرض.</p>';
     hydrate($("offerList"));
@@ -546,15 +546,25 @@
       area("oListEn", "المحتويات بالإنجليزية (اختياري)", o.listEn, true, "2 Bukhari rice\n1 Whole grilled chicken") +
       area("oInfo", "ملاحظات العرض (اختياري)", o.info, false, "العرض شامل الضريبة\nلا يشمل التوصيل", "تظهر تحت محتويات العرض.") + area("oInfoEn", "الملاحظات بالإنجليزية (اختياري)", o.infoEn, true) +
       area("oDar", "وصف قصير على الكارت (اختياري)", o.dar) + area("oDen", "الوصف بالإنجليزية (اختياري)", o.den, true) +
-      '<div class="two">' + field("oP", "السعر (ر.س، اختياري)", o.p || "", 'inputmode="decimal"') + field("oUntil", "آخر يوم للعرض (اختياري)", o.until || "", 'type="date"') + field("oNote", "سطر تحت السعر (اختياري)", o.note || "", 'maxlength="40" placeholder="مثال: حتى يوم الخميس"', "إذا تركته فارغًا يظهر تاريخ الانتهاء تلقائيًا.") + field("oNoteEn", "السطر نفسه بالإنجليزية", o.noteEn || "", 'maxlength="40" dir="ltr"') + "</div>",
+      '<fieldset class="seg"><legend>طريقة عرض السعر</legend>' +
+      '<label><input type="radio" name="oMode" id="oDirect"' + (o.was ? "" : " checked") + "><span>سعر مباشر</span></label>" +
+      '<label><input type="radio" name="oMode" id="oInstead"' + (o.was ? " checked" : "") + "><span>سعر بدلًا من سعر</span></label></fieldset>" +
+      '<div class="two">' + field("oP", "سعر العرض (ر.س، اختياري)", o.p || "", 'inputmode="decimal"') + '<div id="wasBox">' + field("oWas", "بدلًا من (السعر قبل العرض)", o.was || "", 'inputmode="decimal"') + "</div></div>" +
+      '<div class="two">' + field("oUntil", "آخر يوم للعرض (اختياري)", o.until || "", 'type="date"') + field("oNote", "سطر تحت السعر (اختياري)", o.note || "", 'maxlength="40" placeholder="مثال: حتى يوم الخميس"', "إذا تركته فارغًا يظهر تاريخ الانتهاء تلقائيًا.") + field("oNoteEn", "السطر نفسه بالإنجليزية", o.noteEn || "", 'maxlength="40" dir="ltr"') + "</div>",
       {
         save: function () {
           var p = val("oP") ? num(val("oP")) : 0, until = val("oUntil");
           if (!val("oAr")) return fail("oAr", "اكتب عنوان العرض بالعربية.");
           if (p === null) return fail("oP", "اكتب السعر رقمًا أكبر من صفر، أو اتركه فارغًا.");
+          var was = 0;
+          if ($("oInstead").checked) {
+            if (!p) return fail("oP", "اكتب سعر العرض.");
+            was = num(val("oWas"));
+            if (was === null || was <= p) return fail("oWas", "السعر قبل العرض يجب أن يكون رقمًا أكبر من سعر العرض (" + p + ").");
+          }
           if (L.expired(until)) return fail("oUntil", "تاريخ انتهاء العرض مضى. اختر تاريخًا قادمًا.");
           var x = { id: o.id || newId("o"), ar: val("oAr"), en: val("oEn"), dar: val("oDar"), den: val("oDen"), img: o.img };
-          if (p) x.p = p; if (until) x.until = until; if (val("oList")) x.list = val("oList"); if (val("oListEn")) x.listEn = val("oListEn"); if (val("oInfo")) x.info = val("oInfo"); if (val("oInfoEn")) x.infoEn = val("oInfoEn"); if (val("oNote")) x.note = val("oNote"); if (val("oNoteEn")) x.noteEn = val("oNoteEn"); if (o.off) x.off = 1;
+          if (p) x.p = p; if (was) x.was = was; if (until) x.until = until; if (val("oList")) x.list = val("oList"); if (val("oListEn")) x.listEn = val("oListEn"); if (val("oInfo")) x.info = val("oInfo"); if (val("oInfoEn")) x.infoEn = val("oInfoEn"); if (val("oNote")) x.note = val("oNote"); if (val("oNoteEn")) x.noteEn = val("oNoteEn"); if (o.off) x.off = 1;
           return edit(function (n, key) {
             if (key) x.img = key;
             var i = n.offers.map(function (y) { return y.id; }).indexOf(x.id);
@@ -567,6 +577,8 @@
           });
         } : null
       });
+    var sync = function () { $("wasBox").hidden = !$("oInstead").checked; };
+    sync(); $("oDirect").addEventListener("change", sync); $("oInstead").addEventListener("change", sync);
   }
   $("addOffer").addEventListener("click", function () { editOffer(null); });
 
