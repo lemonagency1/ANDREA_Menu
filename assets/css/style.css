@@ -152,7 +152,7 @@ body.lock{overflow:hidden}
 .offer:only-child{flex-basis:84%;margin-inline:auto}
 .offer:active{transform:scale(.985)}
 .offer-pic{position:relative;display:block;width:100%;aspect-ratio:1/1.08}
-.offer-pic img{width:100%;height:100%;object-fit:cover;border-radius:142px 142px 22px 22px;background:#081a30}
+.offer-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:142px 142px 22px 22px;background:#081a30}
 .offer-pic .offer-logo{object-fit:contain;padding:20%}
 /* badge sits on the photo's lower edge, where the arch leaves room for it */
 .offer-badge{
