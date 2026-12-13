@@ -7,16 +7,19 @@
 <meta name="theme-color" content="#0d2440">
 <title>لوحة تحكم أندريا</title>
 <script>try{var t=localStorage.getItem("andrea-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://api.github.com" crossorigin>
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/fonts/fonts.css?v=ec591b7b">
 <link rel="stylesheet" href="../assets/css/style.css?v=db5a363e">
-<link rel="stylesheet" href="dashboard.css?v=b76a2f5f">
+<link rel="stylesheet" href="dashboard.css?v=b577ff52">
 <script defer src="../assets/js/menu-data.js?v=cbf3ed6c"></script>
-<script defer src="../assets/js/live.js?v=48712e37"></script>
-<script defer src="dashboard.js?v=98dbd420"></script>
+<script defer src="../assets/js/live.js?v=c8f18260"></script>
+<script defer src="dashboard.js?v=ea7563b5"></script>
 </head>
 <body class="dash">
+
+  <p class="opening" id="opening">جارٍ فتح لوحة التحكم…</p>
 
   <!-- Access -->
   <main class="login" id="gate" hidden>
@@ -112,5 +115,6 @@
 
   <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button class="link-btn" id="toastUndo" hidden>تراجع</button></div>
   <noscript><p style="padding:24px;text-align:center">يرجى تفعيل JavaScript.</p></noscript>
+<script>if("serviceWorker" in navigator&&(location.protocol==="https:"||/[?&]sw=1/.test(location.search)))addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){})})</script>
 </body>
 </html>

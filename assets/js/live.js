@@ -17,7 +17,8 @@
   function get() {
     var d = ls(DEMO_MENU);
     if (d) try { d = JSON.parse(d); if (valid(d)) return Promise.resolve(d); } catch (e) {}
-    return fetch(ROOT + FILE + "?t=" + Math.floor(Date.now() / 10000), { cache: "no-store" }).then(function (r) {
+    var early = window.MENU_EARLY; window.MENU_EARLY = null; // request already started by index.html
+    return (early || fetch(ROOT + FILE + "?t=" + Math.floor(Date.now() / 10000), { cache: "no-store" })).then(function (r) {
       if (r.status === 404) return null;
       if (!r.ok) throw new Error("menu " + r.status);
       return r.json().then(function (m) { if (!valid(m)) throw new Error("bad menu"); return m; });

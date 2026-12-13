@@ -51,7 +51,6 @@
      a string → key of a photo uploaded from the dashboard. */
   function srcAttr(it, size) {
     if (it.img === true) {
-      if (size === "m" && BAKED.featured.indexOf(it.id) < 0) size = "l";
       return 'src="assets/img/' + size + "/" + it.id + '.webp"';
     }
     return 'src="' + esc(LIVE.img(it.img, size === "t" ? "t" : "l")) + '"';
@@ -100,7 +99,7 @@
     var t = T[lang], s = LIVE.sale(o), note = offerNote(o);
     var d = desc(o) || contents(o).join(" + ");
     return '<button class="offer" data-id="' + esc(key) + '"><span class="offer-pic">' +
-      (o.img ? '<img ' + srcAttr(o, "l") + ' alt="" width="600" height="450" loading="lazy" decoding="async">' : '<img class="offer-logo" src="assets/img/logo.webp" alt="">') +
+      (o.img ? '<img ' + srcAttr(o, "m") + ' alt="" width="600" height="600" loading="lazy" decoding="async">' : '<img class="offer-logo" src="assets/img/logo.webp" alt="">') +
       '<span class="offer-badge">' + (s ? t.off + " " + Math.max(1, Math.round((1 - s.now / s.was) * 100)) + "%" : t.special) + "</span></span>" +
       '<span class="offer-body"><span class="offer-text"><span class="offer-name">' + esc(name(o)) + "</span>" +
       (d ? '<span class="offer-desc">' + esc(d) + "</span>" : "") + "</span>" +
@@ -450,14 +449,15 @@
     };
     // wait for the cover photo AND the Tajawal font, so the menu never shows a fallback font
     var coverP = (!cover || cover.complete) ? Promise.resolve() : new Promise(function (r) {
+      setTimeout(r, 700); // slow network: open now, the photo fills in behind
       cover.addEventListener("load", r, { once: true }); cover.addEventListener("error", r, { once: true });
     });
     var fontP = (document.fonts && document.fonts.load)
       ? Promise.all([document.fonts.load('400 16px "Tajawal"', "أ"), document.fonts.load('700 16px "Tajawal"', "أA")]).catch(function () {})
       : Promise.resolve();
     // give the latest prices a short head start, but never make guests wait for them
-    var dataP = Promise.race([liveP, new Promise(function (r) { setTimeout(r, 900); })]);
+    var dataP = Promise.race([liveP, new Promise(function (r) { setTimeout(r, 600); })]);
     Promise.all([coverP, fontP, dataP]).then(ready, ready);
-    setTimeout(ready, 2200); // never hold the menu longer than this
+    setTimeout(ready, 1400); // never hold the menu longer than this
   })();
 })();

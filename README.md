@@ -28,7 +28,7 @@ After editing, run from the project root:
 ```
 python tools/build_menu.py          # data + images
 python tools/build_menu.py --data   # data only (fast, e.g. price change)
-python tools/stamp_version.py       # ALWAYS run before uploading changed css/js
+python tools/stamp_version.py       # ALWAYS run before uploading changed css/js, photos or sw.js
 python tools/trace_mark.py          # rebuild the animated A + fork loader (after a logo change)
 python tools/fetch_fonts.py         # re-download the self-hosted Tajawal font (rarely needed)
 ```

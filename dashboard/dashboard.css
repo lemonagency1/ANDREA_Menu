@@ -4,6 +4,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--danger:#ff8b80;--danger-bg:rgba(255,139,128,.12)}}
 
 [hidden]{display:none!important}
+.opening{min-height:100vh;display:grid;place-items:center;font-size:17px;font-weight:700;color:var(--heading)}
 html{background:var(--bg)}
 body.dash{max-width:none;box-shadow:none;overflow-x:clip}
 .dash input,.dash select,.dash textarea{font:inherit;font-size:16px;color:var(--text)}

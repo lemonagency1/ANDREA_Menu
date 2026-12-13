@@ -49,12 +49,13 @@
   var utf8 = function (b64) { return new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), function (c) { return c.charCodeAt(0); })); };
   /* published menu file at a branch or commit → {json, sha}; nulls when never published */
   function readMenu(ref) {
-    return gh("/contents/" + L.FILE + "?ref=" + encodeURIComponent(ref)).then(function (f) { return { json: utf8(f.content), sha: f.sha }; },
+    return gh("/contents/" + L.FILE + (ref ? "?ref=" + encodeURIComponent(ref) : "")) // no ref: the default branch
+      .then(function (f) { return { json: utf8(f.content), sha: f.sha }; },
       function (e) { if (e.message === "NOT_FOUND") return { json: null, sha: null }; throw e; });
   }
 
   function showGate(msg, setup) {
-    $("app").hidden = true; $("gate").hidden = false;
+    $("opening").hidden = true; $("app").hidden = true; $("gate").hidden = false;
     $("gateInfo").hidden = !!setup; $("setupForm").hidden = !setup; $("linkBox").hidden = true;
     $("gateError").hidden = !msg; $("gateError").textContent = msg || "";
     if (setup && !$("repo").value && /\.github\.io$/.test(location.hostname)) {
@@ -203,7 +204,7 @@
   });
 
   function load() {
-    var p = access ? gh("").then(function (r) { access.branch = r.default_branch; return readMenu(r.default_branch); })
+    var p = access ? Promise.all([gh(""), readMenu()]).then(function (r) { access.branch = r[0].default_branch; return r[1]; }) // together, not one after the other
       : L.get().then(function (m) { return { json: m && JSON.stringify(m), sha: null }; }, function () { return { json: null, sha: null }; });
     return p.then(function (f) {
       var m = f.json ? JSON.parse(f.json) : clone(window.MENU);
@@ -228,7 +229,7 @@
     if (access) clearDemo();
     else if (/\.github\.io$/.test(location.hostname)) { showGate(); return; }
     load().then(function () {
-      $("gate").hidden = true; $("app").hidden = false;
+      $("opening").hidden = true; $("gate").hidden = true; $("app").hidden = false;
       $("demoNote").hidden = !!access; $("logoutBtn").hidden = !access;
       setStatus(); draw();
     }, function (e) {

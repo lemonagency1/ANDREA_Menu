@@ -7,6 +7,7 @@
 <meta name="description" content="منيو مطعم وكافيه أندريا — جميع الأطباق والمشروبات والأسعار بالريال السعودي.">
 <meta name="theme-color" content="#0d2440">
 <script>/* apply saved theme before paint (no flash) */try{var t=localStorage.getItem("andrea-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>/* ask for the latest prices right away, while the rest loads (used once by live.js) */try{window.MENU_EARLY=fetch("assets/data/menu.json?t="+Math.floor(Date.now()/1e4),{cache:"no-store"});MENU_EARLY.catch(function(){})}catch(e){}</script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <meta property="og:title" content="Andrea Restaurant & Cafe — Menu">
@@ -15,7 +16,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/tajawal-400-arabic.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/tajawal-700-arabic.woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/fonts.css?v=ec591b7b">
-<link rel="preload" as="image" href="assets/img/cover-sm.webp" imagesrcset="assets/img/cover-sm.webp 540w, assets/img/cover.webp 900w" imagesizes="(min-width:541px) 540px, 100vw" type="image/webp">
+<link rel="preload" as="image" href="assets/img/cover-sm.avif" imagesrcset="assets/img/cover-sm.avif 540w, assets/img/cover.avif 900w" imagesizes="(min-width:541px) 540px, 100vw" type="image/avif">
 <style>
 /* Loader (inline so it paints before anything else) */
 .loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#f2f6fb;transition:opacity .15s ease,visibility .15s}
@@ -40,8 +41,8 @@
 </style>
 <link rel="stylesheet" href="assets/css/style.css?v=db5a363e">
 <script defer src="assets/js/menu-data.js?v=cbf3ed6c"></script>
-<script defer src="assets/js/live.js?v=48712e37"></script>
-<script defer src="assets/js/app.js?v=a0ab3d76"></script>
+<script defer src="assets/js/live.js?v=c8f18260"></script>
+<script defer src="assets/js/app.js?v=19b93d84"></script>
 </head>
 <body>
   <!--LOADER-->
@@ -50,8 +51,9 @@
   <!--/LOADER-->
   <header class="hero">
     <div class="cover">
+      <picture><source type="image/avif" srcset="assets/img/cover-sm.avif 540w, assets/img/cover.avif 900w" sizes="(min-width:541px) 540px, 100vw">
       <img src="assets/img/cover-sm.webp" srcset="assets/img/cover-sm.webp 540w, assets/img/cover.webp 900w" sizes="(min-width:541px) 540px, 100vw"
-           width="900" height="621" alt="" fetchpriority="high" decoding="async">
+           width="900" height="621" alt="" fetchpriority="high" decoding="async"></picture>
       <div class="topbar">
         <button class="icon-btn" id="searchBtn" aria-label="بحث">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -145,5 +147,6 @@
   </article>
 
   <noscript><p style="padding:24px;text-align:center">يرجى تفعيل JavaScript لعرض المنيو.</p></noscript>
+<script>if("serviceWorker" in navigator&&(location.protocol==="https:"||/[?&]sw=1/.test(location.search)))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 </body>
 </html>
