@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0d2440">
+<title>لوحة تحكم أندريا</title>
+<script>try{var t=localStorage.getItem("andrea-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=ec591b7b">
+<link rel="stylesheet" href="../assets/css/style.css?v=2ec84904">
+<link rel="stylesheet" href="dashboard.css?v=dbd990e6">
+<script defer src="../assets/js/menu-data.js?v=cbf3ed6c"></script>
+<script defer src="../assets/js/live.js?v=d6d6e52b"></script>
+<script defer src="dashboard.js?v=19236056"></script>
+</head>
+<body class="dash">
+
+  <!-- Access -->
+  <main class="login" id="gate" hidden>
+    <div class="login-card">
+      <img class="badge" src="../assets/img/badge.webp" width="92" height="92" alt="">
+      <h1>لوحة تحكم أندريا</h1>
+      <p class="form-error" id="gateError" role="alert" hidden></p>
+      <div id="gateInfo">
+        <p class="muted">افتح هذه الصفحة من الرابط الخاص الذي وصلك.</p>
+        <button class="link-btn" id="setupBtn">إعداد الربط لأول مرة</button>
+      </div>
+      <form id="setupForm" hidden>
+        <label class="field"><span>المستودع على GitHub</span><input id="repo" dir="ltr" placeholder="username/andrea-menu" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+        <label class="field"><span>مفتاح GitHub</span><input id="token" type="password" dir="ltr" autocomplete="off" required></label>
+        <button class="btn primary wide" id="setupGo">إنشاء الرابط الخاص</button>
+      </form>
+      <div id="linkBox" hidden>
+        <p class="muted">الربط يعمل. هذا هو الرابط الخاص بالعميل. من يملكه يستطيع تعديل المنيو، فلا تنشره.</p>
+        <label class="field"><span>الرابط الخاص</span><input id="linkOut" dir="ltr" readonly></label>
+        <button class="btn primary wide" id="linkCopy">نسخ الرابط</button>
+        <button class="link-btn" id="linkOpen">فتح لوحة التحكم</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Dashboard -->
+  <div id="app" hidden>
+    <header class="dash-head">
+      <div class="dash-bar">
+        <img src="../assets/img/badge.webp" width="46" height="46" alt="">
+        <div class="dash-title"><h1>لوحة تحكم أندريا</h1><p id="status" role="status"></p></div>
+        <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع الليلي">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" fill="currentColor"/></svg>
+        </button>
+        <a class="head-btn" href="../" target="_blank" rel="noopener">عرض المنيو</a>
+        <button class="head-btn" id="logoutBtn">خروج</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="items" aria-selected="true">الأصناف</button>
+        <button role="tab" data-tab="offers" aria-selected="false">العروض</button>
+        <button role="tab" data-tab="featured" aria-selected="false">الأطباق المميزة</button>
+      </div>
+    </header>
+
+    <p class="demo-note" id="demoNote" hidden>وضع التجربة: التعديلات محفوظة على هذا الجهاز فقط ولن تظهر للزبائن. <button class="link-btn" id="demoReset">مسح تعديلات التجربة</button></p>
+
+    <section class="panel" id="tab-items">
+      <div class="tools">
+        <input id="q" class="search-input" type="search" placeholder="ابحث عن صنف…" aria-label="ابحث عن صنف" autocomplete="off">
+        <button class="btn primary" id="addItem">إضافة صنف</button>
+      </div>
+      <div class="filter hscroll" id="filter"></div>
+      <div id="list"></div>
+    </section>
+
+    <section class="panel" id="tab-offers" hidden>
+      <div class="tools">
+        <p class="muted">تظهر العروض في قسم «العروض» أول المنيو، ومعها كل صنف عليه تخفيض. وتختفي تلقائيًا بعد تاريخ الانتهاء.</p>
+        <button class="btn primary" id="addOffer">إضافة عرض</button>
+      </div>
+      <div id="offerList"></div>
+    </section>
+
+    <section class="panel" id="tab-featured" hidden>
+      <div class="tools"><p class="muted">الأطباق التي تظهر في أعلى المنيو بصور كبيرة، بالترتيب نفسه. لإضافة طبق افتحه من «الأصناف» وفعّل «طبق مميز».</p></div>
+      <div id="featList"></div>
+    </section>
+  </div>
+
+  <div class="pub-bar" id="pubBar" hidden>
+    <span>تعديلات لم تُنشر بعد</span>
+    <button class="btn" id="dropBtn">إلغاء</button>
+    <button class="btn primary" id="pubBtn">نشر التعديلات</button>
+  </div>
+
+  <!-- Item / offer editor -->
+  <dialog class="dlg" id="editor" aria-labelledby="edTitle">
+    <form id="edForm" novalidate>
+      <header class="dlg-head"><h2 id="edTitle"></h2><button type="button" class="x-btn" id="edClose" aria-label="إغلاق">✕</button></header>
+      <div class="dlg-body" id="edBody"></div>
+      <p class="form-error" id="edError" role="alert" hidden></p>
+      <footer class="dlg-foot">
+        <button type="button" class="btn danger" id="edDelete">حذف</button>
+        <button class="btn primary" id="edSave">حفظ</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dlg small" id="confirm" aria-labelledby="cfText">
+    <p id="cfText"></p>
+    <footer class="dlg-foot"><button class="btn" id="cfNo">رجوع</button><button class="btn danger solid" id="cfYes"></button></footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button class="link-btn" id="toastUndo" hidden>تراجع</button></div>
+  <noscript><p style="padding:24px;text-align:center">يرجى تفعيل JavaScript.</p></noscript>
+</body>
+</html>
